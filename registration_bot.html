@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Musobaqa Ro'yxatdan O'tish</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--tg-theme-bg-color, #f5f5f5);
+    color: var(--tg-theme-text-color, #1a1a1a);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+    padding: 28px 20px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+
+  .hero-date {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  .hero h1 {
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  .hero-sub {
+    color: rgba(255,255,255,0.75);
+    font-size: 13px;
+  }
+
+  .events-row {
+    display: flex;
+    gap: 10px;
+    padding: 16px 16px 4px;
+  }
+
+  .event-card {
+    flex: 1;
+    background: var(--tg-theme-bg-color, #fff);
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  .event-card.selected {
+    border-color: #3949ab;
+    background: #e8eaf6;
+  }
+
+  .event-card .event-icon {
+    font-size: 30px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .event-card .event-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tg-theme-text-color, #1a1a1a);
+    margin-bottom: 3px;
+  }
+
+  .event-card .event-price {
+    font-size: 11px;
+    color: #3949ab;
+    font-weight: 500;
+  }
+
+  .event-card.selected .event-name {
+    color: #1a237e;
+  }
+
+  .both-badge {
+    display: block;
+    text-align: center;
+    margin: 4px 16px 0;
+    font-size: 11px;
+    color: #7986cb;
+  }
+
+  .form-section {
+    padding: 16px 16px 100px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #7986cb;
+    margin: 16px 0 8px;
+  }
+
+  .form-group {
+    margin-bottom: 10px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--tg-theme-hint-color, #888);
+    margin-bottom: 4px;
+  }
+
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid rgba(57, 73, 171, 0.25);
+    border-radius: 10px;
+    font-size: 15px;
+    background: var(--tg-theme-bg-color, #fff);
+    color: var(--tg-theme-text-color, #1a1a1a);
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    border-color: #3949ab;
+  }
+
+  .form-group input.error {
+    border-color: #e53935;
+  }
+
+  .error-msg {
+    font-size: 11px;
+    color: #e53935;
+    margin-top: 3px;
+    display: none;
+  }
+
+  .error-msg.show { display: block; }
+
+  .age-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .age-row .form-group { flex: 1; }
+
+  .location-info {
+    background: #e8eaf6;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .location-info .loc-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .location-info .loc-text {
+    font-size: 13px;
+    color: #283593;
+    line-height: 1.5;
+  }
+
+  .location-info .loc-text strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 1px;
+  }
+
+  .submit-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    padding: 12px 16px;
+    background: var(--tg-theme-bg-color, #f5f5f5);
+    border-top: 1px solid rgba(0,0,0,0.07);
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: #3949ab;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .submit-btn:active { transform: scale(0.98); background: #283593; }
+  .submit-btn:disabled { background: #9fa8da; cursor: not-allowed; }
+
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+  }
+
+  .success-screen.show { display: block; }
+  .form-main.hidden { display: none; }
+
+  .success-icon { font-size: 64px; margin-bottom: 16px; }
+  .success-title { font-size: 22px; font-weight: 700; color: #1a237e; margin-bottom: 8px; }
+  .success-msg { font-size: 14px; color: var(--tg-theme-hint-color, #888); line-height: 1.6; }
+
+  .success-card {
+    background: #e8eaf6;
+    border-radius: 14px;
+    padding: 16px;
+    margin: 20px 0;
+    text-align: left;
+  }
+
+  .success-card .sc-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(57,73,171,0.1);
+  }
+
+  .success-card .sc-row:last-child { border-bottom: none; }
+  .success-card .sc-key { color: #7986cb; }
+  .success-card .sc-val { font-weight: 600; color: #1a237e; }
+
+  select option { background: #fff; color: #1a1a1a; }
+</style>
+</head>
+<body>
+
+<div class="form-main" id="formMain">
+
+  <div class="hero">
+    <span class="hero-date">📅 21-iyun 2026</span>
+    <h1>Chirchiq Musobaqasi<br>Caps Lock Markazi</h1>
+    <p class="hero-sub">Kubik Rubik & Shashka Turniri</p>
+  </div>
+
+  <div class="events-row">
+    <div class="event-card" id="card-rubik" onclick="selectEvent('rubik')">
+      <span class="event-icon">🧩</span>
+      <div class="event-name">Kubik Rubik</div>
+      <div class="event-price">Ishtirok bepul</div>
+    </div>
+    <div class="event-card" id="card-shashka" onclick="selectEvent('shashka')">
+      <span class="event-icon">♟️</span>
+      <div class="event-name">Shashka</div>
+      <div class="event-price">Ishtirok bepul</div>
+    </div>
+    <div class="event-card" id="card-both" onclick="selectEvent('both')">
+      <span class="event-icon">🏆</span>
+      <div class="event-name">Ikkalasi</div>
+      <div class="event-price">Ikki musobaqa</div>
+    </div>
+  </div>
+  <span class="both-badge" id="eventError" style="color:#e53935; display:none">Musobaqa turini tanlang!</span>
+
+  <div class="form-section">
+
+    <div class="section-label">Shaxsiy ma'lumotlar</div>
+
+    <div class="form-group">
+      <label>Ism va Familiya *</label>
+      <input type="text" id="fullName" placeholder="Masalan: Abdulloh Karimov" />
+      <div class="error-msg" id="err-fullName">Ism va familiya kiriting</div>
+    </div>
+
+    <div class="age-row">
+      <div class="form-group">
+        <label>Yosh *</label>
+        <input type="number" id="age" placeholder="18" min="5" max="99" />
+        <div class="error-msg" id="err-age">Yoshingizni kiriting</div>
+      </div>
+      <div class="form-group">
+        <label>Jins *</label>
+        <select id="gender">
+          <option value="">Tanlang</option>
+          <option value="erkak">Erkak</option>
+          <option value="ayol">Ayol</option>
+        </select>
+        <div class="error-msg" id="err-gender">Jins tanlang</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Telefon raqam *</label>
+      <input type="tel" id="phone" placeholder="+998 90 123 45 67" />
+      <div class="error-msg" id="err-phone">To'g'ri telefon raqam kiriting</div>
+    </div>
+
+    <div class="form-group">
+      <label>Shahar / Tuman *</label>
+      <input type="text" id="city" placeholder="Masalan: Chirchiq" />
+      <div class="error-msg" id="err-city">Shahar yoki tuman kiriting</div>
+    </div>
+
+    <div class="section-label">Musobaqa joyi</div>
+
+    <div class="location-info">
+      <span class="loc-icon">📍</span>
+      <div class="loc-text">
+        <strong>Caps Lock Markazi</strong>
+        Chirchiq shahri, 21-iyun 2026-yil<br>
+        Batafsil manzil: <a href="tel:+998900333837" style="color:#1a237e; font-weight:600; text-decoration:none;">+998 (90) 033 38 37</a>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="submit-bar" id="submitBar">
+  <button class="submit-btn" id="submitBtn" onclick="submitForm()">Ro'yxatdan o'tish →</button>
+</div>
+
+<div class="success-screen" id="successScreen">
+  <div class="success-icon">🎉</div>
+  <div class="success-title">Muvaffaqiyatli!</div>
+  <div class="success-msg">Siz musobaqaga muvaffaqiyatli ro'yxatdan o'tdingiz. Tez orada koordinator siz bilan bog'lanadi.</div>
+
+  <div class="success-card" id="summaryCard"></div>
+
+  <p style="font-size:13px; color:#7986cb; margin-top:12px;">📞 Savol bo'lsa: @caps_lock_chirchiq</p>
+</div>
+
+<script>
+  let tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+
+  let selectedEvent = null;
+
+  function selectEvent(type) {
+    selectedEvent = type;
+    ['rubik','shashka','both'].forEach(t => {
+      document.getElementById('card-'+t).classList.remove('selected');
+    });
+    document.getElementById('card-'+type).classList.add('selected');
+    document.getElementById('eventError').style.display = 'none';
+  }
+
+  function validate() {
+    let ok = true;
+
+    if (!selectedEvent) {
+      document.getElementById('eventError').style.display = 'block';
+      ok = false;
+    }
+
+    const fields = [
+      { id: 'fullName', check: v => v.trim().split(' ').length >= 2 && v.trim().length >= 5 },
+      { id: 'age', check: v => v && parseInt(v) >= 5 && parseInt(v) <= 99 },
+      { id: 'gender', check: v => v !== '' },
+      { id: 'phone', check: v => v.replace(/\D/g,'').length >= 9 },
+      { id: 'city', check: v => v.trim().length >= 2 },
+    ];
+
+    fields.forEach(f => {
+      const el = document.getElementById(f.id);
+      const err = document.getElementById('err-' + f.id);
+      if (!f.check(el.value)) {
+        el.classList.add('error');
+        err.classList.add('show');
+        ok = false;
+      } else {
+        el.classList.remove('error');
+        err.classList.remove('show');
+      }
+    });
+
+    return ok;
+  }
+
+  function submitForm() {
+    if (!validate()) return;
+
+    const eventNames = {
+      rubik: '🧩 Kubik Rubik',
+      shashka: '♟️ Shashka',
+      both: '🏆 Kubik Rubik + Shashka'
+    };
+
+    const data = {
+      fullName: document.getElementById('fullName').value.trim(),
+      age: document.getElementById('age').value,
+      gender: document.getElementById('gender').value,
+      phone: document.getElementById('phone').value.trim(),
+      city: document.getElementById('city').value.trim(),
+      event: selectedEvent,
+    };
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Yuborilmoqda...';
+
+    setTimeout(() => {
+      if (tg) {
+        tg.sendData(JSON.stringify(data));
+      }
+
+      document.getElementById('formMain').classList.add('hidden');
+      document.getElementById('submitBar').style.display = 'none';
+
+      const card = document.getElementById('summaryCard');
+      card.innerHTML = `
+        <div class="sc-row"><span class="sc-key">Ism-Familiya</span><span class="sc-val">${data.fullName}</span></div>
+        <div class="sc-row"><span class="sc-key">Musobaqa</span><span class="sc-val">${eventNames[data.event]}</span></div>
+        <div class="sc-row"><span class="sc-key">Yosh / Jins</span><span class="sc-val">${data.age} yosh / ${data.gender}</span></div>
+        <div class="sc-row"><span class="sc-key">Telefon</span><span class="sc-val">${data.phone}</span></div>
+        <div class="sc-row"><span class="sc-key">Shahar</span><span class="sc-val">${data.city}</span></div>
+        <div class="sc-row"><span class="sc-key">Sana</span><span class="sc-val">21-iyun 2026</span></div>
+      `;
+
+      document.getElementById('successScreen').classList.add('show');
+    }, 800);
+  }
+
+  ['fullName','age','gender','phone','city'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', () => {
+      el.classList.remove('error');
+      document.getElementById('err-'+id)?.classList.remove('show');
+    });
+  });
+</script>
+</body>
+</html>
